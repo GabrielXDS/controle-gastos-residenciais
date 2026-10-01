@@ -1,15 +1,81 @@
 # Controle de Gastos Residenciais
 
-Sistema web para gerenciamento de gastos residenciais, composto por uma **Web API** em C#/.NET e um **frontend** em React/TypeScript.
+Aplicação full stack para gerenciamento de despesas residenciais, com **API REST em .NET 8/C#** e **frontend em React + TypeScript**.
 
-## Pré-requisitos
+O projeto separa interface, regras de negócio e persistência. A API utiliza serviços dedicados, Entity Framework Core com SQLite e documentação interativa via Swagger.
 
-- [.NET SDK 8.0+](https://dotnet.microsoft.com/download)
-- [Node.js 18+](https://nodejs.org/)
+## Funcionalidades
 
+- Cadastro e consulta de pessoas
+- Cadastro e consulta de categorias
+- Registro e listagem de transações
+- Relatórios de totais por pessoa e por categoria
+- Validação de regras de negócio no backend
+- Interface web separada consumindo a API REST
+
+## Regras de negócio implementadas
+
+Entre as validações do domínio:
+
+- valores de transação devem ser positivos;
+- menores de 18 anos só podem registrar despesas;
+- a categoria utilizada precisa ser compatível com o tipo da transação;
+- referências inexistentes são tratadas pela API com respostas HTTP adequadas.
+
+## Arquitetura
+
+```text
+React + TypeScript
+       |
+      HTTP
+       |
+ASP.NET Core Web API
+       |
+    Services
+       |
+Entity Framework Core
+       |
+     SQLite
+```
+## Stack
+
+### Backend
+- .NET 8 / C#
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQLite
+- Swagger / OpenAPI
+- Injeção de dependência
+
+### Frontend
+- React 18
+- TypeScript
+- React Router
+- Axios
+- Vite
+
+## Estrutura do projeto
+
+```text
+backend/ControleGastos.Api/
+  Controllers/   endpoints HTTP
+  Services/      regras de negócio
+  Models/        entidades e enums
+  DTOs/          contratos da API
+  Data/          DbContext / persistência
+
+frontend/src/
+  pages/          telas da aplicação
+  components/     componentes reutilizáveis
+  services/       integração com a API
+  types/          tipos TypeScript
+  utils/          utilitários de formatação
+```
 ## Como executar
 
-### Backend (API)
+### Backend
+
+Requisitos: .NET SDK 8 ou superior.
 
 ```bash
 cd backend/ControleGastos.Api
@@ -17,9 +83,11 @@ dotnet restore
 dotnet run
 ```
 
-A API estará disponível em `http://localhost:5062`. Acesse `http://localhost:5062/swagger` para a documentação interativa.
+Por padrão, a API utiliza SQLite e disponibiliza a documentação Swagger no endereço informado pelo ASP.NET durante a execução.
 
 ### Frontend
+
+Requisitos: Node.js 18 ou superior.
 
 ```bash
 cd frontend
@@ -27,54 +95,12 @@ npm install
 npm run dev
 ```
 
-O frontend estará disponível em `http://localhost:5173`.
+O Vite inicia a interface local e o frontend consome a API configurada em `src/services/api.ts`.
 
-## Estrutura do Projeto
+## Objetivo do projeto
 
-```
-├── backend/ControleGastos.Api/   # Web API .NET 8
-│   ├── Models/                   # Entidades (Pessoa, Categoria, Transação)
-│   ├── Models/Enums/             # Enumerações (TipoTransacao, Finalidade)
-│   ├── DTOs/                     # Data Transfer Objects
-│   ├── Data/                     # DbContext (EF Core + SQLite)
-│   ├── Services/                 # Camada de serviço com regras de negócio
-│   └── Controllers/              # Endpoints da API
-├── frontend/                     # Aplicação React + TypeScript
-│   └── src/
-│       ├── types/                # Interfaces e enums TypeScript
-│       ├── services/             # Chamadas à API (Axios)
-│       ├── components/           # Componentes reutilizáveis
-│       ├── pages/                # Páginas da aplicação
-│       └── utils/                # Funções utilitárias
-└── README.md
-```
+Este repositório faz parte do meu portfólio e foi desenvolvido para praticar uma aplicação full stack com separação clara entre frontend e backend, regras de negócio no domínio, persistência relacional e consumo de API REST.
 
-## Persistência
+## Autor
 
-Utiliza **SQLite** via Entity Framework Core. O arquivo `controle_gastos.db` é criado automaticamente na primeira execução e persiste os dados entre reinicializações.
-
-## Regras de Negócio
-
-1. **Menores de idade**: Pessoas com idade inferior a 18 anos só podem ter transações do tipo "Despesa".
-2. **Compatibilidade de categoria**: O tipo da transação deve ser compatível com a finalidade da categoria:
-   - Categoria "Despesa" → só pode ser usada em transações de despesa
-   - Categoria "Receita" → só pode ser usada em transações de receita
-   - Categoria "Ambas" → pode ser usada em qualquer tipo de transação
-3. **Deleção em cascata**: Ao excluir uma pessoa, todas as suas transações são removidas automaticamente.
-4. **Valor positivo**: O valor de uma transação deve ser obrigatoriamente maior que zero.
-
-## Endpoints da API
-
-| Método | Endpoint                       | Descrição                          |
-|--------|--------------------------------|------------------------------------|
-| GET    | /api/pessoas                   | Lista todas as pessoas             |
-| GET    | /api/pessoas/{id}              | Busca uma pessoa por ID            |
-| POST   | /api/pessoas                   | Cria uma nova pessoa               |
-| PUT    | /api/pessoas/{id}              | Atualiza uma pessoa                |
-| DELETE | /api/pessoas/{id}              | Exclui uma pessoa e transações     |
-| GET    | /api/categorias                | Lista todas as categorias          |
-| POST   | /api/categorias                | Cria uma nova categoria            |
-| GET    | /api/transacoes                | Lista todas as transações          |
-| POST   | /api/transacoes                | Cria uma nova transação            |
-| GET    | /api/relatorios/por-pessoa     | Totais por pessoa                  |
-| GET    | /api/relatorios/por-categoria  | Totais por categoria               |
+[Gabriel Ximenes](https://github.com/GabrielXDS)
